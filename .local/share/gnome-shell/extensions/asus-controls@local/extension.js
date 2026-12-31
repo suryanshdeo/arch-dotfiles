@@ -36,6 +36,16 @@ const DBUS_PROFILE_MAP = new Map([
   [1, "Performance"],
   [2, "Quiet"],
 ]);
+const AURA_MODE_MAP = new Map([
+  [0, "Static"],
+  [1, "Breathe"],
+  [2, "Rainbow Cycle"],
+  [3, "Rainbow Wave"],
+  [10, "Pulse"],
+  [12, "Flash"],
+]);
+const AURA_OBJECT_PATH = "/xyz/ljones/aura/tuf";
+const AURA_INTERFACE = "xyz.ljones.Aura";
 const BATTERY_MIN = 20;
 const BATTERY_MAX = 100;
 const BATTERY_STEP = 5;
@@ -102,6 +112,8 @@ const ProfileToggle = GObject.registerClass(
       this._retryTimeoutIds = new Set();
       this._batteryDebounceId = null;
       this._dbusSignalId = 0;
+      this._auraSignalId = 0;
+      this._activeAuraMode = null;
 
       this.menu.setHeader(
         Gio.ThemedIcon.new("power-profile-balanced-symbolic"),
@@ -221,6 +233,90 @@ const ProfileToggle = GObject.registerClass(
       } catch (_e) {
         // Fallback: open-state-changed and click still refresh via asusctl
         this._dbusSignalId = 0;
+      }
+
+      try {
+        this._auraSignalId = this._dbusConnection.signal_subscribe(
+          null,
+          "org.freedesktop.DBus.Properties",
+          "PropertiesChanged",
+          AURA_OBJECT_PATH,
+          AURA_INTERFACE,
+          Gio.DBusSignalFlags.NONE,
+          (_conn, _sender, _path, _iface, _signal, params) => {
+            if (!this._destroyed) {
+              this._onAuraPropertiesChanged(params);
+            }
+          }
+        );
+        this._fetchCurrentAuraMode(false);
+      } catch (_e) {
+        this._auraSignalId = 0;
+      }
+    }
+
+    _fetchCurrentAuraMode(showOsd = false) {
+      if (this._destroyed || !this._dbusConnection) return;
+
+      this._dbusConnection.call(
+        "xyz.ljones.Asusd",
+        AURA_OBJECT_PATH,
+        "org.freedesktop.DBus.Properties",
+        "Get",
+        new GLib.Variant("(ss)", [AURA_INTERFACE, "LedMode"]),
+        new GLib.VariantType("(v)"),
+        Gio.DBusCallFlags.NONE,
+        -1,
+        null,
+        (conn, res) => {
+          if (this._destroyed) return;
+          try {
+            const reply = conn.call_finish(res);
+            const modeId = reply.get_child_value(0).get_variant().get_uint32();
+            this._applyAuraMode(modeId, showOsd);
+          } catch (_e) {
+            // Ignore if aura device is unavailable
+          }
+        }
+      );
+    }
+
+    _onAuraPropertiesChanged(params) {
+      let changed = null;
+      let invalidated = null;
+      try {
+        [, changed, invalidated] = params.recursiveUnpack();
+      } catch (_e) {
+        this._fetchCurrentAuraMode(true);
+        return;
+      }
+
+      const hasModeChanged =
+        (changed && Object.hasOwn(changed, "LedMode")) ||
+        (Array.isArray(invalidated) && invalidated.includes("LedMode"));
+
+      if (hasModeChanged) {
+        if (changed && Object.hasOwn(changed, "LedMode")) {
+          this._applyAuraMode(changed.LedMode, true);
+        } else {
+          this._fetchCurrentAuraMode(true);
+        }
+      }
+    }
+
+    _applyAuraMode(modeId, showOsd = false) {
+      const modeChanged =
+        this._activeAuraMode !== null && this._activeAuraMode !== modeId;
+      this._activeAuraMode = modeId;
+
+      if (showOsd && modeChanged) {
+        const label = AURA_MODE_MAP.get(modeId) ?? `Mode ${modeId}`;
+        Main.osdWindowManager.showAll(
+          Gio.ThemedIcon.new("keyboard-brightness-symbolic"),
+          label,
+          null,
+          null
+        );
       }
     }
 
@@ -498,6 +594,11 @@ const ProfileToggle = GObject.registerClass(
         this._dbusSignalId = 0;
       }
 
+      if (this._auraSignalId && this._dbusConnection) {
+        this._dbusConnection.signal_unsubscribe(this._auraSignalId);
+        this._auraSignalId = 0;
+      }
+
       if (this._batterySlider) {
         if (this._sliderDragBeginId) {
           this._batterySlider.disconnect(this._sliderDragBeginId);
@@ -551,7 +652,7 @@ const ProfileIndicator = GObject.registerClass(
   }
 );
 
-export default class AsusctlProfileSwitcherExtension extends Extension {
+export default class AsusControlsExtension extends Extension {
   enable() {
     this._indicator = new ProfileIndicator();
     Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);

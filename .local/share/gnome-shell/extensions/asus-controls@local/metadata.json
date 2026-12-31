@@ -1,0 +1,12 @@
+{
+  "uuid": "asus-controls@local",
+  "name": "ASUS Controls",
+  "description": "Quick Settings toggle for Quiet, Balanced, and Performance platform profiles, battery charge limit slider, and OSD popups for profile and Aura keyboard lighting mode changes via asusctl.",
+  "shell-version": [
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "version": 3
+}

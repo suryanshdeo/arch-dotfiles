@@ -12,7 +12,7 @@ These live inside `~/.dotfiles/.local/share/gnome-shell/extensions/` and are res
 
 | UUID | Name | Version |
 |---|---|---|
-| `asusctl-profile-switcher@local` | ASUS Platform Profile Switcher (Quick Settings + Fn+F5 native OSD + battery limit slider) | v2 |
+| `asus-controls@local` | ASUS Controls (Quick Settings + Fn+F5/Fn+F4 native OSD + battery limit slider) | v3 |
 | `dnd-icon@local` | Do Not Disturb Minus Icon | v2 |
 
 ### extensions.gnome.org Extensions (16)
@@ -43,7 +43,7 @@ These live inside `~/.dotfiles/.local/share/gnome-shell/extensions/` and are res
 1. **Symlink the 2 local extensions** from `~/.dotfiles`:
    ```bash
    mkdir -p ~/.local/share/gnome-shell/extensions
-   ln -s ../../../../.dotfiles/.local/share/gnome-shell/extensions/asusctl-profile-switcher@local ~/.local/share/gnome-shell/extensions/
+   ln -s ../../../../.dotfiles/.local/share/gnome-shell/extensions/asus-controls@local ~/.local/share/gnome-shell/extensions/
    ln -s ../../../../.dotfiles/.local/share/gnome-shell/extensions/dnd-icon@local ~/.local/share/gnome-shell/extensions/
    ```
    *(Or run `stow .` from `~/.dotfiles` if you add a `.stow-local-ignore` for `README.md`, `PACKAGES.md`, and `.zsh_history`.)*
@@ -74,7 +74,7 @@ These live inside `~/.dotfiles/.local/share/gnome-shell/extensions/` and are res
 3. **Enable them** (then log out and log back in on Wayland):
    ```bash
    for ext in \
-     asusctl-profile-switcher@local \
+     asus-controls@local \
      dnd-icon@local \
      app-hider@lynith.dev \
      appindicatorsupport@rgcjonas.gmail.com \

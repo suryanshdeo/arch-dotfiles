@@ -1,0 +1,12 @@
+{
+  "uuid": "asusctl-profile-switcher@local",
+  "name": "ASUS Platform Profile Switcher",
+  "description": "Quick Settings toggle for Quiet, Balanced, and Performance platform profiles plus a battery charge limit slider via asusctl.",
+  "shell-version": [
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "version": 2
+}

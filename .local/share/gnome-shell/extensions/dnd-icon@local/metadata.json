@@ -1,0 +1,12 @@
+{
+  "uuid": "dnd-icon@local",
+  "name": "Do Not Disturb Minus Icon",
+  "description": "Replaces the Do Not Disturb slashed-bell icon with a minus-in-a-circle symbolic icon in both the top bar and Quick Settings, with an option to hide the top bar icon.",
+  "settings-schema": "org.gnome.shell.extensions.dnd-icon",
+  "shell-version": [
+    "49",
+    "50",
+    "51"
+  ],
+  "version": 2
+}

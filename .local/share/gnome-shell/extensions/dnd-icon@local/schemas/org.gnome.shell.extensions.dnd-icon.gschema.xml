@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.dnd-icon" path="/org/gnome/shell/extensions/dnd-icon/">
+    <key name="hide-panel-icon" type="b">
+      <default>false</default>
+      <summary>Hide Top Bar Icon</summary>
+      <description>Hide the Do Not Disturb icon from the top bar while keeping the minus-in-a-circle icon in Quick Settings.</description>
+    </key>
+  </schema>
+</schemalist>
